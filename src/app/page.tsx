@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 
 interface WholesaleCategory {
   id: number;
@@ -26,12 +26,56 @@ interface Product {
   wholesaleCategory?: WholesaleCategory | null;
 }
 
+type SortKey = 'barcode' | 'inventoryName' | 'uom' | 'price' | 'stock' | 'grosir1' | 'grosir2' | 'grosir3';
+type SortDir = 'asc' | 'desc';
+
 export default function Home() {
   const [query, setQuery] = useState('');
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showAllGrosir, setShowAllGrosir] = useState(true);
+  const [sort, setSort] = useState<{ key: SortKey; dir: SortDir } | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Click a header: ascending, then descending, then back to the default order.
+  const toggleSort = (key: SortKey) => {
+    setSort((prev) => {
+      if (!prev || prev.key !== key) return { key, dir: 'asc' };
+      if (prev.dir === 'asc') return { key, dir: 'desc' };
+      return null;
+    });
+  };
+
+  const sortedProducts = useMemo(() => {
+    if (!sort) return products;
+    const { key, dir } = sort;
+    const factor = dir === 'asc' ? 1 : -1;
+    return [...products].sort((a, b) => {
+      const av = a[key];
+      const bv = b[key];
+      const cmp =
+        typeof av === 'number' && typeof bv === 'number'
+          ? av - bv
+          : String(av).localeCompare(String(bv), 'id', { numeric: true, sensitivity: 'base' });
+      return cmp * factor;
+    });
+  }, [products, sort]);
+
+  const sortHeader = (key: SortKey, label: string, className = '', width?: string) => {
+    const active = sort?.key === key;
+    const arrow = active ? (sort.dir === 'asc' ? '▲' : '▼') : '↕';
+    return (
+      <th
+        className={`sortable-th ${className} ${active ? 'sort-active' : ''}`}
+        style={width ? { width } : undefined}
+        onClick={() => toggleSort(key)}
+        aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+        title="Klik untuk mengurutkan"
+      >
+        {label} <span className="sort-arrow">{arrow}</span>
+      </th>
+    );
+  };
 
   // Focus search input on mount and handle global keydown
   useEffect(() => {
@@ -242,24 +286,24 @@ export default function Home() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th style={{ width: '16%' }}>Barcode / Kode</th>
-                    <th style={{ width: '30%' }}>Nama Barang</th>
-                    <th className="text-center" style={{ width: '8%' }}>Satuan</th>
-                    <th className="text-right" style={{ width: '14%' }}>Harga Eceran</th>
-                    <th className="text-right" style={{ width: '10%' }}>Stok</th>
+                    {sortHeader('barcode', 'Barcode / Kode', '', '16%')}
+                    {sortHeader('inventoryName', 'Nama Barang', '', '30%')}
+                    {sortHeader('uom', 'Satuan', 'text-center', '8%')}
+                    {sortHeader('price', 'Harga Eceran', 'text-right', '14%')}
+                    {sortHeader('stock', 'Stok', 'text-right', '10%')}
                     {showAllGrosir ? (
                       <>
-                        <th className="text-right" style={{ width: '11%' }}>Grosir 1</th>
-                        <th className="text-right" style={{ width: '11%' }}>Grosir 2</th>
-                        <th className="text-right" style={{ width: '11%' }}>Grosir 3</th>
+                        {sortHeader('grosir1', 'Grosir 1', 'text-right', '11%')}
+                        {sortHeader('grosir2', 'Grosir 2', 'text-right', '11%')}
+                        {sortHeader('grosir3', 'Grosir 3', 'text-right', '11%')}
                       </>
                     ) : (
-                      <th className="text-right" style={{ width: '22%' }}>Harga Grosir</th>
+                      sortHeader('grosir3', 'Harga Grosir', 'text-right', '22%')
                     )}
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((p) => (
+                  {sortedProducts.map((p) => (
                     <tr key={p.id} className="table-row">
                       <td className="font-mono">
                         <div className="barcode-cell">
