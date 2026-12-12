@@ -11,13 +11,18 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: true, data: [] });
     }
 
+    // Every typed word must match (AND), in any order, case-insensitive.
+    // Each word may match the name, barcode or item code.
+    const words = query.split(/\s+/).filter(Boolean);
     const where: Prisma.InventoryWhereInput = {
       isactive: true,
-      OR: [
-        { inventoryname: { contains: query, mode: 'insensitive' } },
-        { barcode: { contains: query } },
-        { inventoryno: { contains: query } }
-      ]
+      AND: words.map((word) => ({
+        OR: [
+          { inventoryname: { contains: word, mode: 'insensitive' } },
+          { barcode: { contains: word, mode: 'insensitive' } },
+          { inventoryno: { contains: word, mode: 'insensitive' } }
+        ]
+      }))
     };
 
     let items = await prisma.inventory.findMany({ 

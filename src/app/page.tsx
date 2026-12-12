@@ -123,14 +123,24 @@ export default function Home() {
   };
 
   const highlightText = (text: string, highlight: string) => {
-    if (!highlight.trim()) {
+    const words = highlight
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) => w.toLowerCase());
+    if (words.length === 0) {
       return <span>{text}</span>;
     }
-    const parts = text.split(new RegExp(`(${highlight})`, 'gi'));
+    // Highlight every typed word; longest first so overlapping words match fully.
+    const pattern = [...new Set(words)]
+      .sort((a, b) => b.length - a.length)
+      .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('|');
+    const parts = text.split(new RegExp(`(${pattern})`, 'gi'));
     return (
       <span>
         {parts.map((part, i) =>
-          part.toLowerCase() === highlight.toLowerCase() ? (
+          words.includes(part.toLowerCase()) ? (
             <span key={i} className="highlight">
               {part}
             </span>
