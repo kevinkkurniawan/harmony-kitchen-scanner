@@ -26,7 +26,7 @@ interface Product {
   wholesaleCategory?: WholesaleCategory | null;
 }
 
-type SortKey = 'barcode' | 'inventoryName' | 'uom' | 'price' | 'stock' | 'grosir1' | 'grosir2' | 'grosir3';
+type SortKey = 'inventoryName' | 'price' | 'stock' | 'grosir1' | 'grosir2' | 'grosir3';
 type SortDir = 'asc' | 'desc';
 
 export default function Home() {
@@ -286,9 +286,7 @@ export default function Home() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    {sortHeader('barcode', 'Barcode / Kode', '', '16%')}
-                    {sortHeader('inventoryName', 'Nama Barang', '', '30%')}
-                    {sortHeader('uom', 'Satuan', 'text-center', '8%')}
+                    {sortHeader('inventoryName', 'Nama Barang', '', '54%')}
                     {sortHeader('price', 'Harga Eceran', 'text-right', '14%')}
                     {sortHeader('stock', 'Stok', 'text-right', '10%')}
                     {showAllGrosir ? (
@@ -305,11 +303,6 @@ export default function Home() {
                 <tbody>
                   {sortedProducts.map((p) => (
                     <tr key={p.id} className="table-row">
-                      <td className="font-mono">
-                        <div className="barcode-cell">
-                          {highlightText(p.barcode, query)}
-                        </div>
-                      </td>
                       <td className="product-name-cell">
                         <div className="product-name-text">
                           {highlightText(p.inventoryName, query)}
@@ -319,9 +312,6 @@ export default function Home() {
                             Kategori: {p.wholesaleCategory.name}
                           </div>
                         )}
-                      </td>
-                      <td className="text-center">
-                        <span className="uom-pill">{p.uom}</span>
                       </td>
                       <td className="text-right price-cell">
                         {formatCurrency(p.price)}
