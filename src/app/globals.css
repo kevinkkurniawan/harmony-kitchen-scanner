@@ -361,8 +361,9 @@ body {
 .barcode-cell {
   font-family: var(--font-geist-mono), monospace;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: #2563eb;
+  white-space: nowrap;
 }
 
 .product-name-cell {

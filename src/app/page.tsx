@@ -26,7 +26,7 @@ interface Product {
   wholesaleCategory?: WholesaleCategory | null;
 }
 
-type SortKey = 'inventoryName' | 'price' | 'stock' | 'grosir1' | 'grosir2' | 'grosir3';
+type SortKey = 'barcode' | 'inventoryName' | 'price' | 'stock' | 'grosir1' | 'grosir2' | 'grosir3';
 type SortDir = 'asc' | 'desc';
 
 export default function Home() {
@@ -286,7 +286,8 @@ export default function Home() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    {sortHeader('inventoryName', 'Nama Barang', '', '54%')}
+                    {sortHeader('barcode', 'Barcode / Kode', '', '13%')}
+                    {sortHeader('inventoryName', 'Nama Barang', '', '41%')}
                     {sortHeader('price', 'Harga Eceran', 'text-right', '14%')}
                     {sortHeader('stock', 'Stok', 'text-right', '10%')}
                     {showAllGrosir ? (
@@ -303,6 +304,11 @@ export default function Home() {
                 <tbody>
                   {sortedProducts.map((p) => (
                     <tr key={p.id} className="table-row">
+                      <td className="font-mono">
+                        <div className="barcode-cell">
+                          {highlightText(p.barcode, query)}
+                        </div>
+                      </td>
                       <td className="product-name-cell">
                         <div className="product-name-text">
                           {highlightText(p.inventoryName, query)}
