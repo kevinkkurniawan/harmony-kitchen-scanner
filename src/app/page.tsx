@@ -87,11 +87,11 @@ export default function Home() {
     }
   }, []);
 
-  // Debounced search when query changes
+  // Debounced search when query changes (wait 500 ms after the last keystroke)
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchProducts(query);
-    }, 250);
+    }, 500);
 
     return () => clearTimeout(timer);
   }, [query, fetchProducts]);
