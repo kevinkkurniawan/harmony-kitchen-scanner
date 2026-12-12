@@ -11,18 +11,21 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: true, data: [] });
     }
 
-    // Every typed word must match (AND), in any order, case-insensitive.
-    // Each word may match the name, barcode or item code.
+    // Every typed word must appear in the item name (AND, any order,
+    // case-insensitive). Barcode and item code match the whole entry, so a
+    // word like "1M" can't pull in items whose code merely contains it.
     const words = query.split(/\s+/).filter(Boolean);
     const where: Prisma.InventoryWhereInput = {
       isactive: true,
-      AND: words.map((word) => ({
-        OR: [
-          { inventoryname: { contains: word, mode: 'insensitive' } },
-          { barcode: { contains: word, mode: 'insensitive' } },
-          { inventoryno: { contains: word, mode: 'insensitive' } }
-        ]
-      }))
+      OR: [
+        {
+          AND: words.map((word) => ({
+            inventoryname: { contains: word, mode: 'insensitive' as const }
+          }))
+        },
+        { barcode: { contains: query, mode: 'insensitive' } },
+        { inventoryno: { contains: query, mode: 'insensitive' } }
+      ]
     };
 
     let items = await prisma.inventory.findMany({ 
