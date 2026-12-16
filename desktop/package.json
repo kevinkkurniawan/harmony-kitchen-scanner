@@ -1,0 +1,44 @@
+{
+  "name": "harmony-cek-stok",
+  "productName": "Harmony Cek Stok",
+  "version": "1.0.0",
+  "description": "Harmony Kitchen stock check (Scanner) as its own Windows app",
+  "author": "Clarimity Tech",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.clarimity.harmony.cekstok",
+    "productName": "Harmony Cek Stok",
+    "files": [
+      "main.js",
+      "offline.html"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "HarmonyCekStok-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "HarmonyCekStok-${version}-setup.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Harmony Cek Stok"
+    }
+  }
+}
